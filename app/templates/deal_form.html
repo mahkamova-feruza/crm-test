@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yangi bitim' if mode == 'new' else 'Bitimni tahrirlash' }} &middot; CRM Test{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ 'Yangi bitim' if mode == 'new' else 'Bitimni tahrirlash' }}</h1>
+    <p class="muted"><a href="{{ url_for('deals') }}">&larr; Bitimlar ro'yxatiga qaytish</a></p>
+  </div>
+</section>
+
+<div class="card form-card">
+  <form method="post">
+    <div class="field">
+      <label for="title">Bitim nomi *</label>
+      <input id="title" name="title" required value="{{ deal.title if deal.title is defined else '' }}"
+             placeholder="Masalan: Korporativ sayt">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="customer_id">Mijoz</label>
+        <select id="customer_id" name="customer_id">
+          <option value="">— Tanlanmagan —</option>
+          {% for c in customers %}
+            <option value="{{ c.id }}"
+              {{ 'selected' if deal.customer_id is defined and deal.customer_id and deal.customer_id|string == c.id|string }}>
+              {{ c.name }}{% if c.company %} ({{ c.company }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="amount">Summa (so'm)</label>
+        <input id="amount" name="amount" inputmode="decimal"
+               value="{{ deal.amount if deal.amount is defined else '' }}" placeholder="12000">
+      </div>
+    </div>
+    <div class="field">
+      <label for="stage">Bosqich</label>
+      <select id="stage" name="stage">
+        {% for s in stages %}
+          <option value="{{ s }}" {{ 'selected' if deal.stage is defined and deal.stage == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Saqlash</button>
+      <a class="btn ghost" href="{{ url_for('deals') }}">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

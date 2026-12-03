@@ -1,0 +1,17 @@
+services:
+  crm:
+    build: .
+    image: crm-test:latest
+    container_name: crm_test_app
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PATH: /data/crm.db
+      PORT: "8000"
+      SECRET_KEY: change-me-in-production
+    volumes:
+      - crm_data:/data
+    restart: unless-stopped
+
+volumes:
+  crm_data:

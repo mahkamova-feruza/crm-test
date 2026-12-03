@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Mijozlar &middot; CRM Test{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Mijozlar</h1>
+    <p class="muted">Jami {{ customers | length }} ta yozuv.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="{{ url_for('customer_new') }}">+ Yangi mijoz</a>
+  </div>
+</section>
+
+<div class="card">
+  <form class="search" method="get" action="{{ url_for('customers') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Ism, kompaniya, telefon yoki email bo'yicha qidirish...">
+    <button class="btn" type="submit">Qidirish</button>
+    {% if q %}<a class="btn ghost" href="{{ url_for('customers') }}">Tozalash</a>{% endif %}
+  </form>
+
+  {% if customers %}
+    <table>
+      <thead>
+        <tr>
+          <th>Mijoz</th><th>Kompaniya</th><th>Aloqa</th>
+          <th class="right">Bitimlar</th><th class="right">Summa</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+          <tr>
+            <td>
+              <strong>{{ c.name }}</strong>
+              {% if c.note %}<div class="muted small">{{ c.note }}</div>{% endif %}
+            </td>
+            <td>{{ c.company or '—' }}</td>
+            <td class="small">
+              {% if c.phone %}<div>{{ c.phone }}</div>{% endif %}
+              {% if c.email %}<div class="muted">{{ c.email }}</div>{% endif %}
+              {% if not c.phone and not c.email %}<span class="muted">—</span>{% endif %}
+            </td>
+            <td class="right">{{ c.deals_count }}</td>
+            <td class="right">{{ c.deals_total | money }}</td>
+            <td class="actions">
+              <a class="btn small" href="{{ url_for('customer_edit', cid=c.id) }}">Tahrirlash</a>
+              <form method="post" action="{{ url_for('customer_delete', cid=c.id) }}"
+                    onsubmit="return confirm('Mijoz va unga tegishli bitimlar o\'chiriladi. Davom etasizmi?');">
+                <button class="btn small danger" type="submit">O'chirish</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">{{ 'Qidiruv bo\'yicha hech narsa topilmadi.' if q else 'Hozircha mijozlar yo\'q. Birinchisini qo\'shing!' }}</p>
+  {% endif %}
+</div>
+{% endblock %}

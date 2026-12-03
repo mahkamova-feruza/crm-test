@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yangi mijoz' if mode == 'new' else 'Mijozni tahrirlash' }} &middot; CRM Test{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ 'Yangi mijoz' if mode == 'new' else 'Mijozni tahrirlash' }}</h1>
+    <p class="muted"><a href="{{ url_for('customers') }}">&larr; Mijozlar ro'yxatiga qaytish</a></p>
+  </div>
+</section>
+
+<div class="card form-card">
+  <form method="post">
+    <div class="field">
+      <label for="name">Ism-familiya *</label>
+      <input id="name" name="name" required value="{{ customer.name if customer.name is defined else '' }}"
+             placeholder="Masalan: Ali Valiyev">
+    </div>
+    <div class="field">
+      <label for="company">Kompaniya</label>
+      <input id="company" name="company" value="{{ customer.company if customer.company is defined else '' }}"
+             placeholder="Masalan: Techno Soft">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="phone">Telefon</label>
+        <input id="phone" name="phone" value="{{ customer.phone if customer.phone is defined else '' }}"
+               placeholder="+998 90 123 45 67">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ customer.email if customer.email is defined else '' }}"
+               placeholder="mail@example.com">
+      </div>
+    </div>
+    <div class="field">
+      <label for="note">Izoh</label>
+      <textarea id="note" name="note" rows="3"
+                placeholder="Qisqa izoh...">{{ customer.note if customer.note is defined else '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Saqlash</button>
+      <a class="btn ghost" href="{{ url_for('customers') }}">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

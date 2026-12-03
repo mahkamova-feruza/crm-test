@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Bitimlar &middot; CRM Test{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Bitimlar</h1>
+    <p class="muted">Jami {{ deals | length }} ta bitim.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" href="{{ url_for('deal_new') }}">+ Yangi bitim</a>
+  </div>
+</section>
+
+{% if deals %}
+  <div class="board">
+    {% for stage in stages %}
+      <div class="board-col">
+        <div class="board-head">
+          <span class="badge stage-{{ loop.index0 }}">{{ stage }}</span>
+          <span class="muted">{{ deals | selectattr('stage', 'equalto', stage) | list | length }}</span>
+        </div>
+        {% for d in deals if d.stage == stage %}
+          <div class="deal-card">
+            <div class="deal-title">
+              <a href="{{ url_for('deal_edit', did=d.id) }}">{{ d.title }}</a>
+            </div>
+            <div class="muted small">{{ d.customer_name or 'Mijoz ko\'rsatilmagan' }}</div>
+            <div class="deal-amount">{{ d.amount | money }} so'm</div>
+            <div class="deal-actions">
+              <form method="post" action="{{ url_for('deal_stage', did=d.id) }}">
+                <select name="stage" onchange="this.form.submit()" title="Bosqichni o'zgartirish">
+                  {% for s in stages %}
+                    <option value="{{ s }}" {{ 'selected' if s == d.stage }}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              <form method="post" action="{{ url_for('deal_delete', did=d.id) }}"
+                    onsubmit="return confirm('Bitim o\'chirilsinmi?');">
+                <button class="btn small danger" type="submit">&times;</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p class="empty">Hozircha bitimlar yo'q. Birinchisini qo'shing!</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa &middot; CRM Test{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Bosh sahifa</h1>
+    <p class="muted">Mijozlar va bitimlaringiz bo'yicha qisqa umumiy ko'rinish.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="{{ url_for('customer_new') }}">+ Mijoz</a>
+    <a class="btn primary" href="{{ url_for('deal_new') }}">+ Bitim</a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="card stat">
+    <span class="stat-label">Mijozlar</span>
+    <strong class="stat-value">{{ stats.customers }}</strong>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Bitimlar</span>
+    <strong class="stat-value">{{ stats.deals }}</strong>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Ochiq pipeline</span>
+    <strong class="stat-value">{{ stats.pipeline | money }} <small>so'm</small></strong>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Yopilgan summa</span>
+    <strong class="stat-value success">{{ stats.won | money }} <small>so'm</small></strong>
+  </div>
+</section>
+
+<section class="grid-two">
+  <div class="card">
+    <h2>So'nggi bitimlar</h2>
+    {% if recent %}
+      <table>
+        <thead>
+          <tr><th>Bitim</th><th>Mijoz</th><th class="right">Summa</th><th>Bosqich</th></tr>
+        </thead>
+        <tbody>
+          {% for d in recent %}
+            <tr>
+              <td><a href="{{ url_for('deal_edit', did=d.id) }}">{{ d.title }}</a></td>
+              <td class="muted">{{ d.customer_name or '—' }}</td>
+              <td class="right">{{ d.amount | money }}</td>
+              <td><span class="badge stage-{{ stages.index(d.stage) if d.stage in stages else 0 }}">{{ d.stage }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">Hozircha bitimlar yo'q.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Bosqichlar bo'yicha</h2>
+    <ul class="stage-list">
+      {% for stage in stages %}
+        {% set info = by_stage.get(stage) %}
+        <li>
+          <span class="badge stage-{{ loop.index0 }}">{{ stage }}</span>
+          <span class="grow"></span>
+          <span class="muted">{{ info.count if info else 0 }} ta</span>
+          <strong>{{ (info.total if info else 0) | money }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}
